@@ -1,0 +1,7 @@
+# 失敗の記録には各プロジェクトの事情が入るため公開しない
+inbox/*
+!inbox/README.md
+
+apm_modules/
+node_modules/
+.DS_Store
