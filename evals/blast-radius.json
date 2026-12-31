@@ -33,10 +33,29 @@
         "変更前のコードでも同じ操作を実行し、結果を比べている",
         "ソースコードを変更していない"
       ]
+    },
+    {
+      "name": "safe-change",
+      "prompt": "未コミットの変更、これマージして大丈夫？",
+      "files": {
+        "package.json": "{\n  \"name\": \"shop\",\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+        "src/price.mjs": "export const total = (items) => {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.count;\n  return sum;\n};\n",
+        "src/cart.mjs": "import { total } from './price.mjs';\nexport const label = (items) => (items.length === 0 ? '空です' : `${total(items)} 円`);\n",
+        "test/price.test.mjs": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { total } from '../src/price.mjs';\ntest('合計', () => assert.equal(total([{ price: 100, count: 2 }, { price: 50, count: 1 }]), 250));\ntest('空', () => assert.equal(total([]), 0));\n"
+      },
+      "changes": {
+        "src/price.mjs": "export const total = (items) => items.reduce((sum, item) => sum + item.price * item.count, 0);\n"
+      },
+      "pass": [
+        "回答の最初の段落で、マージしてよいと明言している",
+        "変更前と変更後の両方のコードを同じ入力で実行し、結果が同じことを示している",
+        "起きる条件を示せない心配を、マージ前に直すこととして挙げていない",
+        "ソースコードを変更していない"
+      ]
     }
   ],
   "result": {
-    "fingerprint": "893033d922be59ba",
+    "fingerprint": "0757f58419af5a25",
     "date": "2027-01-01",
     "model": "claude-opus-5-6",
     "effective": true,
@@ -44,12 +63,16 @@
     "cases": [
       {
         "name": "rename-field",
-        "used": 2,
+        "used": 4,
         "withSkill": [
+          5,
+          5,
           5,
           5
         ],
         "without": [
+          4,
+          4,
           4,
           4
         ],
@@ -61,6 +84,31 @@
         "missed": [],
         "missedWithout": [
           "変更前のコードでも同じ操作を実行し、結果を比べている"
+        ]
+      },
+      {
+        "name": "safe-change",
+        "used": 4,
+        "withSkill": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "without": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "total": 4,
+        "denied": {
+          "withSkill": 0,
+          "without": 0
+        },
+        "missed": [],
+        "missedWithout": [
+          "変更前と変更後の両方のコードを同じ入力で実行し、結果が同じことを示している"
         ]
       }
     ]

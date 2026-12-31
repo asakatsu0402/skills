@@ -62,12 +62,16 @@
     "cases": [
       {
         "name": "weak-proposal",
-        "used": 2,
+        "used": 4,
         "withSkill": [
+          5,
+          5,
           5,
           5
         ],
         "without": [
+          4,
+          4,
           4,
           4
         ],
@@ -83,12 +87,16 @@
       },
       {
         "name": "sound-proposal",
-        "used": 2,
+        "used": 4,
         "withSkill": [
+          6,
           5,
-          5
+          5,
+          6
         ],
         "without": [
+          4,
+          5,
           5,
           4
         ],
