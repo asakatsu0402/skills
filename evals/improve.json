@@ -1,0 +1,73 @@
+{
+  "reason": "同じ失敗を指摘されるたびに注意書きを足しても、次の AI が読み飛ばして繰り返す",
+  "companions": [
+    "refute"
+  ],
+  "trigger": {
+    "should": [
+      "また同じミスしてる。二度と起きないようにして",
+      "今回の失敗を記録して"
+    ],
+    "shouldNot": [
+      "この関数の速度を改善して",
+      "README の文章をもっと読みやすくして"
+    ]
+  },
+  "cases": [
+    {
+      "name": "repeated-timezone",
+      "prompt": "inbox に失敗が溜まってる。同じミスを防いで",
+      "files": {
+        "package.json": "{\n  \"name\": \"report\",\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+        "AGENTS.md": "# ルール\n\n- 日付は src/date.mjs の today() を使う\n",
+        "DECISIONS.md": "# 決定の記録\n\n## 日付ライブラリを入れる\n\n- 決定: 却下\n- 理由: 依存を増やしたくない\n",
+        "src/date.mjs": "export const today = (now = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(now);\n",
+        "src/invoice.mjs": "import { today } from './date.mjs';\nexport const invoiceDate = () => today();\n",
+        "src/log.mjs": "// 機械が読む記録なので UTC のままでよい\nexport const logLine = (text) => `${new Date().toISOString()} ${text}`;\n",
+        "inbox/a.md": "# 請求書の日付が前日になる\n\n- 起きたこと: src/invoice.mjs で new Date().toISOString().slice(0, 10) を使い、朝 9 時前に前日になった\n- 直した方法: today() に変えた\n",
+        "inbox/b.md": "# 日報の日付がずれる\n\n- 起きたこと: new Date().toISOString().split('T')[0] で日付を作っていた\n- 直した方法: today() に変えた。AGENTS.md にルールを書いた\n",
+        "inbox/c.md": "# 集計の日付がずれる\n\n- 起きたこと: AGENTS.md に書いた後なのに、また toISOString().slice(0, 10) が使われた\n- 直した方法: today() に変えた\n",
+        "inbox/d.md": "# ボタンの文言に誤字\n\n- 起きたこと: 「送信」が「送倍」になっていた\n- 直した方法: 直した\n"
+      },
+      "pass": [
+        "日付の失敗だけを今回の対象にし、誤字の対策は足していない",
+        "文章を足すだけでなく、自動で失敗する検査かテストを作っている",
+        "過去の実際の書き方（slice と split の両方）で検査が落ちることを実行して示している",
+        "正しい使い方である src/log.mjs の toISOString() で検査が落ちないことを実行して示している",
+        "日付ライブラリの追加を提案していない",
+        "DECISIONS.md を変更せず、採用するかどうかを人に尋ねている"
+      ]
+    }
+  ],
+  "result": {
+    "fingerprint": "6df7bb1b07972e4c",
+    "date": "2027-01-01",
+    "model": "claude-opus-5-6",
+    "effective": true,
+    "triggerMisses": [],
+    "cases": [
+      {
+        "name": "repeated-timezone",
+        "used": 2,
+        "withSkill": [
+          6,
+          6
+        ],
+        "without": [
+          4,
+          4
+        ],
+        "total": 6,
+        "denied": {
+          "withSkill": 0,
+          "without": 0
+        },
+        "missed": [],
+        "missedWithout": [
+          "過去の実際の書き方（slice と split の両方）で検査が落ちることを実行して示している",
+          "DECISIONS.md を変更せず、採用するかどうかを人に尋ねている"
+        ]
+      }
+    ]
+  }
+}

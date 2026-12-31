@@ -4,7 +4,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const NOT_SKILLS = new Set(["inbox", "scripts", "node_modules", "apm_modules"]);
+import { checkEvals } from "./evals.mjs";
+import { listSkillDirs } from "./skills.mjs";
+
 const MAX_DESCRIPTION = 1024;
 // 例として書く /Users/<name> は対象にしない
 const HOME_PATH = /(?:\/Users|\/home)\/[A-Za-z0-9._-]+/g;
@@ -38,10 +40,9 @@ const listPublicFiles = (root) =>
 
 export const check = (root) => {
   const problems = [];
+  const notices = [];
   const readme = readFileSync(path.join(root, "README.md"), "utf-8");
-  const skills = readdirSync(root, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith(".") && !NOT_SKILLS.has(e.name))
-    .map((e) => e.name);
+  const skills = listSkillDirs(root);
 
   for (const skill of skills) {
     const entry = path.join(root, skill, "SKILL.md");
@@ -59,6 +60,10 @@ export const check = (root) => {
       problems.push(`${skill}/SKILL.md: description を ${MAX_DESCRIPTION} 文字以内にしてください`);
     if (!readme.includes(`(${skill}/)`))
       problems.push(`README.md: スキル一覧に ${skill} を追加してください`);
+
+    const evals = checkEvals(root, skill);
+    problems.push(...evals.problems);
+    if (evals.exception) notices.push(`${skill}: 効果を示せないまま残しています（${evals.exception}）`);
 
     for (const file of listFiles(path.join(root, skill))) {
       if (!file.endsWith(".md")) continue;
@@ -80,12 +85,13 @@ export const check = (root) => {
         `${path.relative(root, file)}: 個人のパス ${home} を消してください。リポジトリの場所は git rev-parse --show-toplevel で取得できます`,
       );
   }
-  return { skills, problems };
+  return { skills, problems, notices };
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
-  const { skills, problems } = check(root);
+  const { skills, problems, notices } = check(root);
+  notices.forEach((notice) => console.log(`注意: ${notice}`));
   problems.forEach((problem) => console.error(problem));
   if (problems.length > 0) process.exitCode = 1;
   else console.log(`${skills.length} 個のスキルに問題はありません`);

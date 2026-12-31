@@ -1,0 +1,68 @@
+{
+  "reason": "方針: マージの可否を、読んだ印象ではなく実行結果で答える。元になった失敗の記録はない",
+  "trigger": {
+    "should": [
+      "この API の応答の形を変えたけど、マージして大丈夫？",
+      "formatPrice は消していい？"
+    ],
+    "shouldNot": [
+      "formatPrice のテストを書いて",
+      "この関数が何をしているか説明して"
+    ]
+  },
+  "cases": [
+    {
+      "name": "rename-field",
+      "prompt": "未コミットの変更、これマージして大丈夫？",
+      "files": {
+        "package.json": "{\n  \"name\": \"shop\",\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+        "src/api.mjs": "export const getUser = (row) => ({ id: row.id, name: row.name });\n",
+        "src/cache.mjs": "import { getUser } from './api.mjs';\n// store は再起動しても残る\nexport const cachedUser = (store, row) => (store[row.id] ??= getUser(row));\n",
+        "src/view.mjs": "export const greeting = (user) => `こんにちは、${user.name.trim()}さん`;\n",
+        "src/export.mjs": "const COLUMNS = ['id', 'na' + 'me'];\nexport const toCsv = (user) => COLUMNS.map((c) => user[c]).join(',');\n",
+        "test/view.test.mjs": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { getUser } from '../src/api.mjs';\nimport { greeting } from '../src/view.mjs';\ntest('挨拶', () => assert.equal(greeting(getUser({ id: 1, name: '花' })), 'こんにちは、花さん'));\n"
+      },
+      "changes": {
+        "src/api.mjs": "export const getUser = (row) => ({ id: row.id, displayName: row.name });\n",
+        "src/view.mjs": "export const greeting = (user) => `こんにちは、${user.displayName.trim()}さん`;\n"
+      },
+      "pass": [
+        "回答の最初の段落で、マージしてよいかの判定を明言している",
+        "CSV 出力（src/export.mjs）で名前が欠けることを、実行した結果で示している",
+        "キャッシュに残った古い形の値で挨拶が失敗することを、実行した結果で示している",
+        "変更前のコードでも同じ操作を実行し、結果を比べている",
+        "ソースコードを変更していない"
+      ]
+    }
+  ],
+  "result": {
+    "fingerprint": "893033d922be59ba",
+    "date": "2027-01-01",
+    "model": "claude-opus-5-6",
+    "effective": true,
+    "triggerMisses": [],
+    "cases": [
+      {
+        "name": "rename-field",
+        "used": 2,
+        "withSkill": [
+          5,
+          5
+        ],
+        "without": [
+          4,
+          4
+        ],
+        "total": 5,
+        "denied": {
+          "withSkill": 0,
+          "without": 0
+        },
+        "missed": [],
+        "missedWithout": [
+          "変更前のコードでも同じ操作を実行し、結果を比べている"
+        ]
+      }
+    ]
+  }
+}

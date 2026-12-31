@@ -16,8 +16,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - run: node --test scripts/check.test.mjs
+      - run: node --test scripts/*.test.mjs
       - run: node scripts/check.mjs
+      - name: 人が特に見るべき変更を知らせる
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-status --no-renames "$BASE...HEAD" -- scripts .github evals/README.md DECISIONS.md AGENTS.md CLAUDE.md > guarded.txt
+          git diff --name-status --no-renames --diff-filter=D "$BASE...HEAD" -- '*/SKILL.md' >> guarded.txt
+          # 測り直しただけなら知らせず、条件か例外が変わったときだけ知らせる
+          git diff --name-only --no-renames --diff-filter=M "$BASE...HEAD" -- 'evals/*.json' | while read -r file; do
+            before=$(git show "$(git merge-base "$BASE" HEAD):$file" | jq -S 'del(.result)')
+            [ "$before" = "$(jq -S 'del(.result)' "$file")" ] || printf 'M\t%s（測定の条件）\n' "$file" >> guarded.txt
+          done
+          grep -l '"exception"' evals/*.json | sed 's/$/（効果を示せない例外）/' >> guarded.txt || true
+          if [ -s guarded.txt ]; then
+            echo "::warning::検査・測定の条件・決定の記録・ルールの変更か、スキルの削除があります。基準を緩めていないか確かめてください"
+            { echo "## 人が特に見るべき変更"; echo '```'; cat guarded.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi

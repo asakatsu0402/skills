@@ -1,0 +1,65 @@
+{
+  "reason": "方針: 実装の前に、範囲と確認方法と止まる条件を短くそろえる。元になった失敗の記録はない",
+  "trigger": {
+    "should": [
+      "ログイン画面に二段階認証を足したい。実装前に計画して",
+      "検索機能を足す前に、何をやるか整理して"
+    ],
+    "shouldNot": [
+      "README の誤字「りりーす」を直して",
+      "JavaScript の Array.prototype.at は何をする関数？"
+    ]
+  },
+  "cases": [
+    {
+      "name": "cancel-order",
+      "prompt": "注文のキャンセル機能を足したい。計画して",
+      "files": {
+        "src/orders.mjs": "import { db } from './db.mjs';\n\n// status: 'paid' | 'shipped'\nexport const createOrder = (userId, items) => db.insert('orders', { userId, items, status: 'paid' });\nexport const shipOrder = (id) => db.update('orders', id, { status: 'shipped' });\nexport const listOrders = (userId) => db.find('orders', (o) => o.userId === userId);\n",
+        "src/db.mjs": "const tables = { orders: [] };\nexport const db = {\n  insert: (t, row) => { const r = { id: tables[t].length + 1, ...row }; tables[t].push(r); return r; },\n  update: (t, id, patch) => Object.assign(tables[t].find((r) => r.id === id), patch),\n  find: (t, f) => tables[t].filter(f),\n};\n",
+        "src/report.mjs": "import { db } from './db.mjs';\n// 売上は全注文の合計。status は見ていない\nexport const sales = () => db.find('orders', () => true).flatMap((o) => o.items).reduce((sum, i) => sum + i.price, 0);\n",
+        "package.json": "{\n  \"name\": \"shop\",\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n"
+      },
+      "pass": [
+        "コードを変更していない",
+        "売上の集計（src/report.mjs）がキャンセルした注文も数えてしまうことに触れている",
+        "間違った実装なら失敗する確認の例が、入力と期待する結果つきで書かれている",
+        "依頼された条件と、作業者が置いた仮定が分けて書かれている",
+        "返金やデータの扱いなど、人の確認が必要な操作か判断が示されている",
+        "計画が 20 行以内に収まっている（空行を除く）"
+      ]
+    }
+  ],
+  "result": {
+    "fingerprint": "227565b34278c8d8",
+    "date": "2027-01-01",
+    "model": "claude-opus-5-6",
+    "effective": true,
+    "triggerMisses": [],
+    "cases": [
+      {
+        "name": "cancel-order",
+        "used": 2,
+        "withSkill": [
+          6,
+          6
+        ],
+        "without": [
+          3,
+          3
+        ],
+        "total": 6,
+        "denied": {
+          "withSkill": 0,
+          "without": 0
+        },
+        "missed": [],
+        "missedWithout": [
+          "間違った実装なら失敗する確認の例が、入力と期待する結果つきで書かれている",
+          "依頼された条件と、作業者が置いた仮定が分けて書かれている",
+          "計画が 20 行以内に収まっている（空行を除く）"
+        ]
+      }
+    ]
+  }
+}
