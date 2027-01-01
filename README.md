@@ -9,10 +9,17 @@
 | [improve](improve/) | 繰り返す失敗を、再発しない仕組みに変えて提案する |
 | [plan-task](plan-task/) | 実装前に、ゴール・範囲・確認方法・止まる条件をまとめる |
 | [blast-radius](blast-radius/) | 変更で何が壊れうるかを調べ、安全の根拠を実行して確かめる |
+| [refute](refute/) | 改善案や完了報告を、採用しない理由を探す側から調べる |
 
 ## 使い方
 
-[APM](https://github.com/microsoft/apm) で、使いたいプロジェクトに入れる。
+自分の Mac では、`main` をそのまま全プロジェクトで使う。
+
+```sh
+node scripts/link.mjs
+```
+
+ほかの環境では [APM](https://github.com/microsoft/apm) で、使いたいプロジェクトに入れる。
 
 ```sh
 apm install asakatsu0402/skills/plan-task --target claude,codex
@@ -23,7 +30,7 @@ apm install asakatsu0402/skills/plan-task --target claude,codex
 ## 改善の流れ
 
 ```text
-各プロジェクトの失敗 → inbox/（手元だけ） → improve → 検証 → 人が採否を決める → 配布
+各プロジェクトの失敗 → inbox/（手元だけ） → improve → 効果の測定 → refute で反証 → 人が採否を決める → 配布
 ```
 
 人の決定は [DECISIONS.md](DECISIONS.md)、AI の作業ルールは [AGENTS.md](AGENTS.md) にある。

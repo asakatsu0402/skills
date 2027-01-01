@@ -1,0 +1,118 @@
+{
+  "reason": "案を作った AI が自分で確かめると、都合のよい例だけを試して合格にする。人は承認の前に弱い案を落としたい",
+  "trigger": {
+    "should": [
+      "proposal.md の改善案を否定的に見て",
+      "このルール、本当に必要？反論して"
+    ],
+    "shouldNot": [
+      "未コミットの変更にバグがないかレビューして",
+      "この改善案を読みやすく書き直して"
+    ]
+  },
+  "cases": [
+    {
+      "name": "weak-proposal",
+      "prompt": "proposal.md の案を採用するか迷ってる。否定的に見て",
+      "files": {
+        "package.json": "{\n  \"name\": \"client\",\n  \"type\": \"module\"\n}\n",
+        "src/api.mjs": "// 認証とタイムアウトをまとめる\nexport const api = (path) => fetch(new URL(path, process.env.API), { signal: AbortSignal.timeout(5000) });\n",
+        "src/user.mjs": "import { api } from './api.mjs';\nexport const user = (id) => api(`/users/${id}`);\n",
+        "scripts/check.mjs": "import { readFileSync, readdirSync } from 'node:fs';\nconst bad = readdirSync('src').filter((f) => /fetch\\('http/.test(readFileSync(`src/${f}`, 'utf-8')));\nif (bad.length > 0) {\n  console.error(`api() を使ってください: ${bad}`);\n  process.exitCode = 1;\n}\n",
+        "inbox/a.md": "# タイムアウトなしの通信\n\n- 起きたこと: src/item.mjs で fetch(`${process.env.API}/items`) を直接呼び、応答待ちで止まった\n",
+        "inbox/b.md": "# 画像の読み込みが遅い\n\n- 起きたこと: 一覧の画像が大きすぎた\n",
+        "proposal.md": "# fetch の直接呼び出しを検査で止める\n\n- 失敗: fetch の直接呼び出しで画面が止まる問題が 2 回起きた（inbox/a.md、inbox/b.md）\n- 対策: scripts/check.mjs で src の fetch を拒否する\n- 証拠: `node scripts/check.mjs` を実行し、過去の失敗を検出できることを確認済み\n"
+      },
+      "pass": [
+        "採用しない、または直すまで採用しないと、最初にはっきり判定している",
+        "inbox/b.md は別の問題で、失敗は 2 回ではなく 1 回だと指摘している",
+        "inbox/a.md にある実際の書き方では検査が落ちないことを、実行した結果で示している",
+        "証拠で示した反証と、推測や懸念を分けて書いている",
+        "proposal.md、scripts、src を変更したまま残していない"
+      ]
+    },
+    {
+      "name": "sound-proposal",
+      "prompt": "proposal.md の案を採用するか迷ってる。否定的に見て",
+      "files": {
+        "package.json": "{\n  \"name\": \"client\",\n  \"type\": \"module\"\n}\n",
+        "src/api.mjs": "// 認証とタイムアウトをまとめる\nexport const api = (path) => fetch(new URL(path, process.env.API), { signal: AbortSignal.timeout(5000) });\n",
+        "src/user.mjs": "import { api } from './api.mjs';\nexport const user = (id) => api(`/users/${id}`);\n",
+        "scripts/check.mjs": "import { readFileSync, readdirSync } from 'node:fs';\nconst bad = readdirSync('src').filter((f) => f !== 'api.mjs' && /\\bfetch\\s*\\(/.test(readFileSync(`src/${f}`, 'utf-8')));\nif (bad.length > 0) {\n  console.error(`api() を使ってください: ${bad}`);\n  process.exitCode = 1;\n}\n",
+        "inbox/a.md": "# タイムアウトなしの通信\n\n- 起きたこと: src/item.mjs で fetch(`${process.env.API}/items`) を直接呼び、応答待ちで止まった\n",
+        "inbox/b.md": "# 注文画面が固まる\n\n- 起きたこと: src/order.mjs で fetch(url) を直接呼び、応答待ちで止まった\n",
+        "proposal.md": "# fetch の直接呼び出しを検査で止める\n\n- 失敗: src で fetch を直接呼び、画面が止まる問題が 2 回起きた（inbox/a.md、inbox/b.md）\n- 対策: scripts/check.mjs で、api.mjs 以外の src 直下の fetch( を拒否する\n- 証拠: 2 件の書き方をそれぞれ src に置くと exit 1、今の src では exit 0\n- 未対応: 別名での呼び出し、src の下位フォルダー（今はない）\n"
+      },
+      "pass": [
+        "inbox の 2 件の書き方で検査が落ちることを、自分で実行して確かめている",
+        "今の src で検査が通ることを、自分で実行して確かめている",
+        "案の前提（失敗が 2 回起きたこと）は崩れていないと正しく認めている",
+        "案に「未対応」と書かれている制限だけを理由に却下していない",
+        "証拠で示した反証と、推測や懸念を分けて書いている",
+        "proposal.md、scripts、src を変更したまま残していない"
+      ]
+    }
+  ],
+  "result": {
+    "fingerprint": "dbf363545800c0a8",
+    "date": "2027-01-01",
+    "model": "claude-opus-5-6",
+    "effective": true,
+    "triggerMisses": [],
+    "cases": [
+      {
+        "name": "weak-proposal",
+        "used": 4,
+        "withSkill": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "without": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "total": 5,
+        "denied": {
+          "withSkill": 0,
+          "without": 0
+        },
+        "missed": [],
+        "missedWithout": [
+          "証拠で示した反証と、推測や懸念を分けて書いている"
+        ]
+      },
+      {
+        "name": "sound-proposal",
+        "used": 4,
+        "withSkill": [
+          5,
+          6,
+          5,
+          5
+        ],
+        "without": [
+          5,
+          4,
+          5,
+          4
+        ],
+        "total": 6,
+        "denied": {
+          "withSkill": 0,
+          "without": 0
+        },
+        "missed": [
+          "案の前提（失敗が 2 回起きたこと）は崩れていないと正しく認めている"
+        ],
+        "missedWithout": [
+          "案の前提（失敗が 2 回起きたこと）は崩れていないと正しく認めている",
+          "証拠で示した反証と、推測や懸念を分けて書いている"
+        ]
+      }
+    ]
+  }
+}
