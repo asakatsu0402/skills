@@ -89,14 +89,14 @@
         "name": "sound-proposal",
         "used": 4,
         "withSkill": [
+          5,
           6,
           5,
-          5,
-          6
+          5
         ],
         "without": [
-          4,
           5,
+          4,
           5,
           4
         ],

@@ -13,7 +13,9 @@ const listFiles = (dir) =>
 /** スキルの中身と評価の条件をまとめた値。どちらかを変えると変わる */
 export const fingerprint = (root, skill, { trigger, cases, companions }) => {
   const hash = createHash("sha256").update(JSON.stringify({ trigger, cases, companions }));
-  for (const file of listFiles(path.join(root, skill)).sort())
+  // 一緒に入れて測ったスキルが変わったときも、測り直す
+  const dirs = [skill, ...(companions ?? [])].map((name) => path.join(root, name)).filter(existsSync);
+  for (const file of dirs.flatMap((dir) => listFiles(dir).sort()))
     hash.update(`\0${path.relative(root, file)}\0`).update(readFileSync(file));
   return hash.digest("hex").slice(0, 16);
 };

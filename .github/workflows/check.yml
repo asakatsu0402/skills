@@ -33,6 +33,9 @@ jobs:
           git diff --name-only --no-renames --diff-filter=M "$BASE...HEAD" -- 'evals/*.json' | while read -r file; do
             before=$(git show "$(git merge-base "$BASE" HEAD):$file" | jq -S 'del(.result)')
             [ "$before" = "$(jq -S 'del(.result)' "$file")" ] || printf 'M\t%s（測定の条件）\n' "$file" >> guarded.txt
+            # 点数が同じまま fingerprint だけが変わるのは、--minor か手での書き換え
+            old=$(git show "$(git merge-base "$BASE" HEAD):$file" | jq -S '.result.cases')
+            [ "$old" != "$(jq -S '.result.cases' "$file")" ] || printf 'M\t%s（測らずに引き継いだ結果）\n' "$file" >> guarded.txt
           done
           grep -l '"exception"' evals/*.json | sed 's/$/（効果を示せない例外）/' >> guarded.txt || true
           if [ -s guarded.txt ]; then
